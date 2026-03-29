@@ -1,0 +1,65 @@
+/* ... Keep previous variables ... */
+:root {
+    --spark-red: #ff4458;
+    --spark-orange: #ff6b3d;
+}
+
+/* Screen Transitions */
+.overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: white;
+}
+
+.overlay.active { display: flex; }
+
+/* Splash Animation */
+.splash-logo {
+    font-size: 50px;
+    font-weight: 900;
+    background: linear-gradient(45deg, var(--spark-red), var(--spark-orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: pulse 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.7; }
+    50% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+/* Login Styling */
+#login-screen {
+    background: linear-gradient(to bottom, #ff4458, #ff6b3d);
+    color: white;
+    text-align: center;
+    padding: 40px;
+}
+
+.login-header h1 { font-size: 32px; margin-top: 10px; }
+.login-actions { width: 100%; margin-top: 50px; }
+
+.btn-login {
+    width: 100%;
+    padding: 15px;
+    border-radius: 30px;
+    border: none;
+    margin-bottom: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-login.phone { background: white; color: var(--spark-red); }
+.btn-login.google { background: rgba(255,255,255,0.2); color: white; border: 1px solid white; }
+
+.terms { font-size: 11px; opacity: 0.8; margin-top: 20px; }
+
+/* Main App (Hidden by default) */
+.app-content { display: none; height: 100%; flex-direction: column; }
+.app-content.active { display: flex; }

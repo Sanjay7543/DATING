@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Spark | Real Life Dating App</title>
+    <style>
+        :root {
+            --spark-red: #ff4458;
+            --spark-orange: #ff6b3d;
+            --text-dark: #212121;
+            --gray: #727272;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto;
+            background-color: #000; display: flex; justify-content: center;
+        }
+
+        /* App Shell - Mobile Viewport */
+        .app-shell {
+            width: 100%; max-width: 450px; height: 100%;
+            background: white; position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        /* Screen Controller */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; z-index: 10; background: white;
+        }
+        .screen.active { display: flex; }
+
+        /* 1. Splash Screen */
+        #splash-screen { justify-content: center; align-items: center; z-index: 100; }
+        .logo-gradient {
+            font-size: 55px; font-weight: 900; letter-spacing: -2px;
+            background: linear-gradient(45deg, var(--spark-red), var(--spark-orange));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+        /* 2. Login Screen */
+        #login-screen {
+            background: linear-gradient(to bottom, var(--spark-red), var(--spark-orange));
+            color: white; padding: 40px; justify-content: flex-end;
+        }
+        .login-content h1 { font-size: 42px; margin-bottom: 30px; line-height: 1.1; }
+        .btn-main {
+            width: 100%; padding: 18px; border-radius: 30px; border: none;
+            margin-bottom: 12px; font-weight: 700; cursor: pointer; font-size: 16px;
+            transition: 0.2s;
+        }
+        .btn-white { background: white; color: var(--spark-red); }
+        .btn-outline { background: rgba(255,255,255,0.2); color: white; border: 1.5px solid white; }
+
+        /* 3. Preference Screen */
+        #pref-screen { padding: 40px; justify-content: center; }
+        .pref-box h2 { font-size: 32px; margin-bottom: 10px; }
+        .pref-box p { color: var(--gray); margin-bottom: 30px; }
+        .btn-pref {
+            width: 100%; padding: 22px; border: 2px solid #f0f0f0; border-radius: 15px;
+            margin-bottom: 15px; background: white; font-size: 18px; font-weight: 600;
+            cursor: pointer; text-align: left; transition: 0.3s;
+        }
+        .btn-pref:hover { border-color: var(--spark-red); color: var(--spark-red); background: #fff5f6; }
+
+        /* 4. Main App UI */
+        .app-header { height: 60px; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; border-bottom: 1px solid #f9f9f9; }
+        .logo-small { font-size: 26px; font-weight: 800; color: var(--spark-red); }
+        
+        .discovery-area { flex: 1; position: relative; padding: 12px; display: flex; justify-content: center; align-items: center; }
+        .card-stack { width: 100%; height: 100%; position: relative; }
+        
+        .card {
+            position: absolute; width: 100%; height: 100%;
+            border-radius: 18px; overflow: hidden; background: #eee;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+        }
+        .card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .card-info {
+            position: absolute; bottom: 0; width: 100%; padding: 25px 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: white;
+        }
+        .card-info h3 { margin: 0; font-size: 28px; }
+        .card-info p { margin: 5px 0 0; opacity: 0.8; font-size: 15px; }
+
+        /* Buttons */
+        .action-bar { height: 110px; display: flex; justify-content: center; align-items: center; gap: 15px; }
+        .round-btn {
+            width: 60px; height: 60px; border-radius: 50%; border: none;
+            background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            font-size: 24px; cursor: pointer; transition: transform 0.1s;
+        }
+        .round-btn:active { transform: scale(0.85); }
+        .btn-like { color: #2ecc71; border: 1.5px solid #f0f0f0; width: 70px; height: 70px; font-size: 30px; }
+        .btn-dislike { color: var(--spark-red); border: 1.5px solid #f0f0f0; }
+
+        .bottom-nav { height: 65px; border-top: 1px solid #eee; display: flex; justify-content: space-around; align-items: center; font-size: 26px; }
+        .nav-icon { opacity: 0.3; cursor: pointer; }
+        .nav-icon.active { opacity: 1; }
+
+        /* Empty State */
+        .empty-msg { text-align: center; color: var(--gray); margin-top: 100px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        
+        <section id="splash-screen" class="screen active">
+            <div class="logo-gradient">Spark</div>
+        </section>
+
+        <section id="login-screen" class="screen">
+            <div class="login-content">
+                <h1>Find your <br>flame.</h1>
+                <button class="btn-main btn-white" onclick="showPrefs()">Login with Phone</button>
+                <button class="btn-main btn-outline">Continue with Google</button>
+                <p style="font-size: 11px; opacity: 0.7; text-align: center;">By signing in, you agree to our Terms.</p>
+            </div>
+        </section>
+
+        <section id="pref-screen" class="screen">
+            <div class="pref-box">
+                <h2>Show me...</h2>
+                <p>You can change this later in settings.</p>
+                <button class="btn-pref" onclick="startApp('girl')">👩 Girls</button>
+                <button class="btn-pref" onclick="startApp('boy')">👨 Boys</button>
+                <button class="btn-pref" onclick="startApp('both')">🌈 Everyone</button>
+            </div>
+        </section>
+
+        <section id="main-app" class="screen">
+            <header class="app-header">
+                <div class="logo-small">Spark</div>
+                <div style="font-size: 20px;">⚙️</div>
+            </header>
+
+            <main class="discovery-area">
+                <div id="card-container" class="card-stack">
+                    </div>
+            </main>
+
+            <div class="action-bar">
+                <button class="round-btn btn-dislike" onclick="swipe('left')">✖</button>
+                <button class="round-btn" style="color: #3498db; width: 50px; height: 50px;">★</button>
+                <button class="round-btn btn-like" onclick="swipe('right')">❤</button>
+            </div>
+
+            <nav class="bottom-nav">
+                <span class="nav-icon active">🔥</span>
+                <span class="nav-icon">💬</span>
+                <span class="nav-icon">👤</span>
+            </nav>
+        </section>
+    </div>
+
+    <script>
+        const profiles = [
+            { name: "Sana", age: 22, gender: "girl", bio: "Art & Coffee Enthusiast 🎨", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600" },
+            { name: "Rahul", age: 24, gender: "boy", bio: "Gym lover | Runner 🏃‍♂️", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600" },
+            { name: "Priya", age: 23, gender: "girl", bio: "Artist and Traveler ✈️", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600" },
+            { name: "Arjun", age: 25, gender: "boy", bio: "Foodie | Tech Geek 💻", img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600" },
+            { name: "Ananya", age: 21, gender: "girl", bio: "Classical dancer 💃", img: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600" },
+            { name: "Kabir", age: 26, gender: "boy", bio: "Chef in the making 🥘", img: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600" },
+            { name: "Mehak", age: 24, gender: "girl", bio: "Architect & Hiker 🏔️", img: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600" },
+            { name: "Rohan", age: 23, gender: "boy", bio: "Photography is life 📸", img: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=600" },
+            { name: "Ishani", age: 22, gender: "girl", bio: "Netflix & Pizza 🍕", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600" },
+            { name: "Zaid", age: 27, gender: "boy", bio: "Business mind 💼", img: "https://images.unsplash.com/photo-1488161628813-04466f872be2?w=600" },
+            { name: "Tara", age: 23, gender: "girl", bio: "Books & Tea ☕", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600" },
+            { name: "Aman", age: 25, gender: "boy", bio: "Music Producer 🎧", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600" },
+            { name: "Kiara", age: 22, gender: "girl", bio: "Beach lover 🏝️", img: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=600" },
+            { name: "Vikram", age: 28, gender: "boy", bio: "Always exploring 🔭", img: "https://images.unsplash.com/photo-1496345875659-11f7dd282d1d?w=600" }
+        ];
+
+        // 1. Splash Sequence
+        setTimeout(() => {
+            document.getElementById('splash-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+        }, 2500);
+
+        // 2. Navigation
+        function showPrefs() {
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('pref-screen').classList.add('active');
+        }
+
+        function startApp(choice) {
+            document.getElementById('pref-screen').classList.remove('active');
+            document.getElementById('main-app').classList.add('active');
+            loadCards(choice);
+        }
+
+        // 3. Logic
+        function loadCards(choice) {
+            const container = document.getElementById('card-container');
+            const filtered = profiles.filter(p => choice === 'both' || p.gender === choice);
+            
+            if(filtered.length === 0) {
+                showEmpty();
+                return;
+            }
+
+            filtered.forEach((user, i) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.zIndex = filtered.length - i;
+                card.innerHTML = `
+                    <img src="${user.img}">
+                    <div class="card-info">
+                        <h3>${user.name}, ${user.age}</h3>
+                        <p>${user.bio}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function swipe(dir) {
+            const cards = document.querySelectorAll('.card');
+            if(cards.length === 0) return;
+            
+            const topCard = cards[0];
+            const x = dir === 'right' ? 1000 : -1000;
+            const rot = dir === 'right' ? 35 : -35;
+            
+            topCard.style.transform = `translateX(${x}px) rotate(${rot}deg)`;
+            topCard.style.opacity = '0';
+            
+            setTimeout(() => {
+                topCard.remove();
+                if(document.querySelectorAll('.card').length === 0) showEmpty();
+            }, 400);
+        }
+
+        function showEmpty() {
+            document.getElementById('card-container').innerHTML = `
+                <div class="empty-msg">
+                    <div style="font-size:60px;">📍</div>
+                    <h3>No more people around.</h3>
+                    <p>Try expanding your search!</p>
+                    <button class="btn-main btn-white" style="border:1px solid #ddd; width:auto; margin-top:20px;" onclick="location.reload()">Reset App</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
